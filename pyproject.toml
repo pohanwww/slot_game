@@ -1,0 +1,21 @@
+[project]
+name = "slot-game"
+version = "0.1.0"
+description = "Slot Game - RTP 0.95, Win Rate 55%+"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "deap>=1.4.1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/slot_game"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.2",
+]
