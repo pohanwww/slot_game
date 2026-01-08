@@ -95,16 +95,17 @@ Tested different configurations manually and discovered patterns:
 ### Step 4: Grid Search
 
 First, define the search range for each symbol count based on manual exploration insights:
-- n0 (Symbol 0): 20~44
+- n0 (Symbol 0): 25~50
 - n1 (Symbol 1): 2~7
-- n2 (Symbol 2): 2~5
-- n3 (Symbol 3): 2~5
+- n2 (Symbol 2): 2~7
+- n3 (Symbol 3): 2~7
 - n4 (Symbol 4): 5~15
 
 Implemented grid search over 5 parameters (n0, n1, n2, n3, n4):
-- Search space: ~26,000 combinations
+- Search space: 61,776 combinations
 - Filter: RTP = 95% ± 1%, Win Rate >= 55%
 - Found: exhaustive search is time-consuming for larger search spaces
+- Same search range is used for genetic algorithm search
 
 ### Step 5: Genetic Algorithm
 
