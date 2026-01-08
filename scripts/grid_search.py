@@ -5,6 +5,7 @@ Target: RTP ≈ 0.95, Win Rate >= 55%
 """
 
 import sys
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -66,10 +67,10 @@ def search(
         List of configurations meeting criteria
     """
     # Search ranges
-    n0_range = range(20, 45)  # Symbol 0: 20~44
+    n0_range = range(25, 51)  # Symbol 0: 25~50
     n1_range = range(2, 8)    # Symbol 1: 2~7
-    n2_range = range(2, 6)    # Symbol 2: 2~5
-    n3_range = range(2, 6)    # Symbol 3: 2~5
+    n2_range = range(2, 8)    # Symbol 2: 2~7
+    n3_range = range(2, 8)    # Symbol 3: 2~7
     n4_range = range(5, 16)   # Symbol 4: 5~15
 
     total = (
@@ -110,7 +111,9 @@ def search(
 def main():
     print("=== Grid Search for Optimal Configuration ===\n")
 
+    start_time = time.time()
     results = search()
+    elapsed_time = time.time() - start_time
 
     print("-" * 60)
     print(f"\nFound {len(results)} configurations meeting criteria:\n")
@@ -134,6 +137,10 @@ def main():
         print(f"  RTP:  {best.analysis.rtp:.4f} ({best.analysis.rtp:.2%})")
         print(f"  Win Rate: {best.analysis.win_rate:.4f} ({best.analysis.win_rate:.2%})")
 
+    print("\n" + "=" * 60)
+    print(f"Total time: {elapsed_time:.2f} seconds")
+
 
 if __name__ == "__main__":
     main()
+

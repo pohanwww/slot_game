@@ -6,6 +6,7 @@ Target: RTP ≈ 0.95, Win Rate >= 55%
 
 import random
 import sys
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -19,13 +20,13 @@ from slot_game import AnalysisResult, analyze_reels
 TARGET_RTP = 0.95
 MIN_WIN_RATE = 0.55
 
-# Symbol count ranges [min, max]
+# Symbol count ranges [min, max] (same as grid_search.py)
 PARAM_RANGES = {
-    "n0": (15, 50),  # Symbol 0
-    "n1": (2, 15),   # Symbol 1
-    "n2": (2, 10),   # Symbol 2
-    "n3": (2, 10),   # Symbol 3
-    "n4": (3, 20),   # Symbol 4
+    "n0": (25, 51),  # Symbol 0: 25~50
+    "n1": (2, 8),    # Symbol 1: 2~7
+    "n2": (2, 8),    # Symbol 2: 2~7
+    "n3": (2, 8),    # Symbol 3: 2~7
+    "n4": (5, 16),   # Symbol 4: 5~15
 }
 
 # Genetic algorithm parameters
@@ -38,58 +39,34 @@ TOURNAMENT_SIZE = 3     # Tournament selection size
 
 @dataclass
 class ReelConfig:
-    """Reel configuration"""
+    """Reel configuration (identical reels)"""
 
-    # Reel 0
-    n0_r0: int
-    n1_r0: int
-    n2_r0: int
-    n3_r0: int
-    n4_r0: int
-    # Reel 1
-    n0_r1: int
-    n1_r1: int
-    n2_r1: int
-    n3_r1: int
-    n4_r1: int
-    # Reel 2
-    n0_r2: int
-    n1_r2: int
-    n2_r2: int
-    n3_r2: int
-    n4_r2: int
+    n0: int  # Symbol 0 count
+    n1: int  # Symbol 1 count
+    n2: int  # Symbol 2 count
+    n3: int  # Symbol 3 count
+    n4: int  # Symbol 4 count
 
     def to_reels(self) -> list[list[int]]:
-        """Convert to reels format"""
-        reel0 = (
-            [0] * self.n0_r0
-            + [1] * self.n1_r0
-            + [2] * self.n2_r0
-            + [3] * self.n3_r0
-            + [4] * self.n4_r0
+        """Convert to reels format (3 identical reels)"""
+        reel = (
+            [0] * self.n0
+            + [1] * self.n1
+            + [2] * self.n2
+            + [3] * self.n3
+            + [4] * self.n4
         )
-        # Using identical reels for simplicity
-        return [reel0] * 3
+        return [reel.copy(), reel.copy(), reel.copy()]
 
 
 def individual_to_config(individual: list[int]) -> ReelConfig:
     """Convert individual to ReelConfig"""
     return ReelConfig(
-        n0_r0=individual[0],
-        n1_r0=individual[1],
-        n2_r0=individual[2],
-        n3_r0=individual[3],
-        n4_r0=individual[4],
-        n0_r1=individual[5],
-        n1_r1=individual[6],
-        n2_r1=individual[7],
-        n3_r1=individual[8],
-        n4_r1=individual[9],
-        n0_r2=individual[10],
-        n1_r2=individual[11],
-        n2_r2=individual[12],
-        n3_r2=individual[13],
-        n4_r2=individual[14],
+        n0=individual[0],
+        n1=individual[1],
+        n2=individual[2],
+        n3=individual[3],
+        n4=individual[4],
     )
 
 
@@ -124,13 +101,12 @@ def evaluate(individual: list[int]) -> tuple[float]:
 
 
 def create_individual() -> list[int]:
-    """Randomly create an individual (15 genes for 3 reels × 5 symbols)"""
+    """Randomly create an individual (5 genes for n0, n1, n2, n3, n4)"""
     individual = []
-    for _ in range(3):  # 3 reels
-        for symbol in range(5):  # 5 symbols
-            key = f"n{symbol}"
-            min_val, max_val = PARAM_RANGES[key]
-            individual.append(random.randint(min_val, max_val))
+    for symbol in range(5):  # 5 symbols
+        key = f"n{symbol}"
+        min_val, max_val = PARAM_RANGES[key]
+        individual.append(random.randint(min_val, max_val))
     return individual
 
 
@@ -174,6 +150,8 @@ def main():
     print(f"Population: {POPULATION_SIZE}, Generations: {N_GENERATIONS}")
     print("-" * 60)
 
+    start_time = time.time()
+
     random.seed(42)
     toolbox = setup_toolbox()
 
@@ -211,11 +189,10 @@ def main():
         result = analyze_reels(reels)
 
         print(f"#{i} Fitness: {ind.fitness.values[0]:.6f}")
+        print(f"   n0={config.n0}, n1={config.n1}, n2={config.n2}, n3={config.n3}, n4={config.n4}")
         print(f"   RTP:      {result.rtp:.4f} ({result.rtp:.2%})")
         print(f"   Win Rate: {result.win_rate:.4f} ({result.win_rate:.2%})")
-        print(f"   Reel 0: {reels[0]} (length {len(reels[0])})")
-        print(f"   Reel 1: {reels[1]} (length {len(reels[1])})")
-        print(f"   Reel 2: {reels[2]} (length {len(reels[2])})")
+        print(f"   Reel: {reels[0]} (length {len(reels[0])})")
         print()
 
     # Check if target is met
@@ -228,6 +205,10 @@ def main():
         print("✅ Found configuration meeting criteria!")
     else:
         print("⚠️ No configuration fully meets criteria. Try increasing generations or adjusting parameters.")
+
+    elapsed_time = time.time() - start_time
+    print("\n" + "=" * 60)
+    print(f"Total time: {elapsed_time:.2f} seconds")
 
 
 if __name__ == "__main__":
